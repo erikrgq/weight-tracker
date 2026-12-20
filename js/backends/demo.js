@@ -1,5 +1,5 @@
 /* Demo backend: synthetic sample data held in memory, same actions as the Apps Script. Nothing is saved. */
-window.DemoBackend = (function () {
+export function createDemo() {
   const pad = n => String(n).padStart(2, '0');
   const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -8,20 +8,21 @@ window.DemoBackend = (function () {
   function build() {
     const r = rng(42), now = new Date(); now.setHours(0, 0, 0, 0);
     const monday = add(now, -((now.getDay() + 6) % 7));
-    const cutStart = add(monday, -20 * 7), maintStart = add(monday, -8 * 7);
+    const cutStart = add(monday, -20 * 7), maintStart = add(monday, -8 * 7), bulkStart = add(cutStart, -16 * 7);
     const db = { entries: [], log: [], targets: [], phases: [
+      { name: 'Demo Bulk', type: 'Bulk', start: iso(bulkStart), end: iso(add(cutStart, -1)), pct: 1, maxPct: 2 },
       { name: 'Demo Cut', type: 'Cut', start: iso(cutStart), end: iso(add(maintStart, -1)), pct: 0.5, maxPct: 1.5 },
       { name: 'Demo Maintain', type: 'Maintain', start: iso(maintStart), end: '', pct: null, maxPct: null } ] };
     const doses = [[2, '6mcg'], [5, '12mcg'], [7, '25mcg']].map(([w, v]) => ({ date: iso(add(maintStart, w * 7)), type: 'Dose', medication: 'T3', value: v, note: '' }));
     db.log.push(...doses, { date: iso(add(maintStart, 3 * 7 + 2)), type: 'Note', medication: '', value: 'Traveled for work', note: 'Eating out most days' });
     const doseOn = d => { let c = ''; doses.forEach(x => { if (x.date <= d) c = x.value; }); return c; };
-    for (let i = 0; i < 20 * 7 + (now - monday) / 864e5 + 1; i++) {
-      const d = add(cutStart, i), s = iso(d), inCut = d < maintStart, wk = Math.floor(i / 7);
+    for (let i = 0; i < 36 * 7 + (now - monday) / 864e5 + 1; i++) {
+      const d = add(bulkStart, i), s = iso(d), inBulk = d < cutStart, inCut = !inBulk && d < maintStart, wk = Math.floor((d - cutStart) / (7 * 864e5));
       if (d > now || r() < 0.16) continue; // missed days
-      const base = inCut ? 182 * Math.pow(1 - 0.0065, wk) : 170.4 + Math.min(wk - 12, 8) * 0.15;
-      const e = { date: s, phase: inCut ? 'Demo Cut' : 'Demo Maintain', weight: +(base + (r() - 0.5) * 1.4).toFixed(1),
-                  wakingTemp: null, eatingTemp: null, dose: inCut ? '' : doseOn(s), notes: '' };
-      if (!inCut && r() < 0.8) { e.wakingTemp = +(96.35 + r() * 0.9 + (doseOn(s) ? 0.2 : 0)).toFixed(2); if (r() < 0.7) e.eatingTemp = +(e.wakingTemp + 0.6 + r() * 0.6).toFixed(2); }
+      const base = inBulk ? 170 * Math.pow(1.0095, (i / 7) * 7 / 30.4) : inCut ? 182 * Math.pow(1 - 0.0065, wk) : 170.4 + Math.min(wk - 12, 8) * 0.15;
+      const e = { date: s, phase: inBulk ? 'Demo Bulk' : inCut ? 'Demo Cut' : 'Demo Maintain', weight: +(base + (r() - 0.5) * 1.4).toFixed(1),
+                  wakingTemp: null, eatingTemp: null, dose: inCut || inBulk ? '' : doseOn(s), notes: '' };
+      if (!inCut && !inBulk && r() < 0.8) { e.wakingTemp = +(96.35 + r() * 0.9 + (doseOn(s) ? 0.2 : 0)).toFixed(2); if (r() < 0.7) e.eatingTemp = +(e.wakingTemp + 0.6 + r() * 0.6).toFixed(2); }
       db.entries.push(e);
     }
     for (let w = 0; w < 8; w++) db.targets.push({ week: iso(add(maintStart, w * 7)), target: w < 5 ? 170 : 171 });
@@ -77,4 +78,4 @@ window.DemoBackend = (function () {
   };
 
   return { call: async (action, payload) => { await new Promise(r => setTimeout(r, 120)); if (!actions[action]) fail('Unknown action'); return actions[action](payload || {}); } };
-})();
+}

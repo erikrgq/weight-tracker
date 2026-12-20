@@ -17,3 +17,15 @@ A phone-friendly static page for GitHub Pages. Your data lives in a private Goog
 5. Before publishing that URL, turn the passcode on: set `REQUIRE_PASSCODE = true` in `Code.gs`, add a `PASSCODE` script property, redeploy.
 
 Updating the script later: Deploy > Manage deployments > edit > New version (the URL stays the same).
+
+## Code layout
+
+Plain ES modules, no build step (index.html loads `js/main.js`).
+
+- `js/model/calc.js` – pure calculations (phases, doses, weekly/monthly periods, averages). No DOM.
+- `js/model/store.js` – app data and UI state, loaded through the backend.
+- `js/backends/` – `demo.js`, `appsScript.js`, `index.js` picks one from `config.js`. A new backend (for example Supabase) only has to implement `call(action, payload)`.
+- `js/views/` – one module per screen (today, history, chart, log) plus the shared period card.
+- `js/controller.js` – connects views, model and backend. `js/util/` – DOM and date helpers.
+
+Goal rules: Cut goals are per week (from the first weigh-in of the week, Monday). Bulk goals are per calendar month. Maintain uses weekly target averages. Phase and T3 dose are changed in the Log tab; Today shows them read-only.

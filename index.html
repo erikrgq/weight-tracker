@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1f3a34">
 <title>Daily Tracker</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -58,16 +59,15 @@
           </div>
         </div>
         <div class="row">
-          <div><label for="phase">Phase</label><select id="phase"></select></div>
+          <div class="dose">
+            <div><div class="lbl nomargin">Phase</div><strong id="phaseLabel">—</strong></div>
+            <button type="button" class="link" id="phaseLink">Change in Log</button>
+          </div>
         </div>
         <div class="row">
           <div class="dose">
             <div><div class="lbl nomargin">T3 dose</div><strong id="doseLabel">—</strong></div>
-            <button type="button" class="link" id="doseToggle">Dose changed today</button>
-          </div>
-          <div class="hidden" id="doseNew">
-            <label for="doseInput">New T3 dose (starts on this date)</label>
-            <input id="doseInput" autocomplete="off" placeholder="e.g. 75mcg">
+            <button type="button" class="link" id="doseLink">Change in Log</button>
           </div>
         </div>
         <div class="row">
@@ -125,11 +125,12 @@
         <div class="row" data-for="Dose"><div><label for="logDose">New T3 dose</label><input id="logDose" autocomplete="off" placeholder="e.g. 75mcg"></div></div>
         <div data-for="Phase" class="hidden">
           <div class="row"><div><label for="phName">Phase name</label><input id="phName" autocomplete="off" placeholder="e.g. Cut Spring 2027"></div></div>
-          <div class="row two">
-            <div><label for="phType">Type</label><select id="phType"><option>Cut</option><option>Maintain</option><option>Bulk</option></select></div>
-            <div><label for="phPct">Weekly target %</label><input id="phPct" inputmode="decimal" placeholder="0.5"></div>
+          <div class="row"><div><label for="phType">Type</label><select id="phType"><option>Cut</option><option>Maintain</option><option>Bulk</option></select></div></div>
+          <div class="row two" id="phPctRow">
+            <div><label for="phPct" id="phPctLbl">Weekly target %</label><input id="phPct" inputmode="decimal" placeholder="0.5"></div>
+            <div><label for="phMax" id="phMaxLbl">Max weekly %</label><input id="phMax" inputmode="decimal" placeholder="1.5"></div>
           </div>
-          <div class="row"><div><label for="phMax">Max weekly %</label><input id="phMax" inputmode="decimal" placeholder="1.5"></div></div>
+          <div class="hint" id="phHelp"></div>
         </div>
         <div class="row" data-for="Note"><div><label for="logNote">Note</label><input id="logNote" autocomplete="off" maxlength="200"></div></div>
         <div class="row two"><button type="button" id="logCancel">Cancel</button><button type="submit" class="primary" id="logSave">Save</button></div>
@@ -151,7 +152,6 @@
 </nav>
 
 <script src="config.js"></script>
-<script src="demo.js"></script>
-<script src="app.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
