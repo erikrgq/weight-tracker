@@ -140,3 +140,10 @@ button.danger { color: var(--warn); }
 .avgtbl .arrow { font-size: 15px; }
 .check { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--muted); }
 .check input { width: 22px; height: 22px; margin: 0; }
+
+/* iOS Safari: date inputs have an intrinsic width and ignore width:100%, so they overflow their grid cell. */
+.row > *, .datebar > * { min-width: 0; }
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; box-sizing: border-box;
+  width: 100%; min-width: 0; max-width: 100%; min-height: 48px; line-height: 1.2; }
+input[type="date"]::-webkit-date-and-time-value { text-align: center; min-width: 0; margin: 0; }
+input[type="date"]::-webkit-datetime-edit { padding: 0; }
