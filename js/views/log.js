@@ -1,6 +1,6 @@
 import { $, h, clear, setStatus } from '../util/dom.js';
 import { toISO, fromISO, niceDate, shortDate } from '../util/dates.js';
-import { parseNum } from '../model/calc.js';
+import { parseNum, phaseName } from '../model/calc.js';
 import { state } from '../model/store.js';
 
 let actions;
@@ -11,6 +11,7 @@ export function init(a) {
   $('logCancel').addEventListener('click', closeForm);
   $('logType').addEventListener('change', formType);
   $('phType').addEventListener('change', formType);
+  $('logDate').addEventListener('change', formType);
   $('logForm').addEventListener('submit', save);
 }
 export function openForm(type) {
@@ -25,9 +26,10 @@ function formType() {
   $('phPctRow').classList.toggle('hidden', t !== 'Phase' || pt === 'Maintain');
   $('phPctLbl').textContent = month ? 'Monthly target %' : 'Weekly target %';
   $('phMaxLbl').textContent = month ? 'Max monthly %' : 'Max weekly %';
-  $('phHelp').textContent = pt === 'Cut' ? 'Cut goal is per week, measured from the first weigh-in of each week (Monday). Entries from the start date on are re-labelled to this phase.'
+  const nm = phaseName(pt, $('logDate').value || toISO(new Date()), state.phases);
+  $('phHelp').textContent = `Will be named "${nm}". ` + (pt === 'Cut' ? 'Cut goal is per week, measured from the first weigh-in of each week (Monday). Entries from the start date on are re-labelled to this phase.'
     : pt === 'Bulk' ? 'Bulk goal is per month, measured from the first weigh-in of each month. Entries from the start date on are re-labelled to this phase.'
-    : 'Maintain has no % goal. Set a target average per week in History. Entries from the start date on are re-labelled to this phase.';
+    : 'Maintain has no % goal. Set a target average per week in History. Entries from the start date on are re-labelled to this phase.');
 }
 
 function items() {
@@ -70,13 +72,13 @@ async function save(ev) {
       const value = $('logNote').value.trim(); if (!value) throw new Error('Write a note');
       await actions.saveLog({ date, type: 'Note', medication: '', value, note: '' });
     } else {
-      const name = $('phName').value.trim(); if (!name) throw new Error('Name the phase');
-      const type = $('phType').value, per = type === 'Bulk' ? 'monthly' : 'weekly';
+      const type = $('phType').value, name = phaseName(type, date, state.phases);
+      const per = type === 'Bulk' ? 'monthly' : 'weekly';
       const pct = type === 'Maintain' ? null : parseNum($('phPct').value, 0, 10, `Target % (${per})`);
       const maxPct = type === 'Maintain' ? null : parseNum($('phMax').value, 0, 10, `Max % (${per})`);
       await actions.startPhase({ name, type, start: date, pct, maxPct });
     }
-    closeForm(); ['logDose', 'logNote', 'phName', 'phPct', 'phMax'].forEach(id => { $(id).value = ''; });
+    closeForm(); ['logDose', 'logNote', 'phPct', 'phMax'].forEach(id => { $(id).value = ''; });
     setStatus(st, '');
   } catch (err) { setStatus(st, err.message, 'err'); }
   finally { btn.disabled = false; }

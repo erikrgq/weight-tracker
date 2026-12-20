@@ -10,9 +10,9 @@ export function createDemo() {
     const monday = add(now, -((now.getDay() + 6) % 7));
     const cutStart = add(monday, -20 * 7), maintStart = add(monday, -8 * 7), bulkStart = add(cutStart, -16 * 7);
     const db = { entries: [], log: [], targets: [], phases: [
-      { name: 'Demo Bulk', type: 'Bulk', start: iso(bulkStart), end: iso(add(cutStart, -1)), pct: 1, maxPct: 2 },
-      { name: 'Demo Cut', type: 'Cut', start: iso(cutStart), end: iso(add(maintStart, -1)), pct: 0.5, maxPct: 1.5 },
-      { name: 'Demo Maintain', type: 'Maintain', start: iso(maintStart), end: '', pct: null, maxPct: null } ] };
+      { name: 'Bulk 2026', type: 'Bulk', start: iso(bulkStart), end: iso(add(cutStart, -1)), pct: 1, maxPct: 2 },
+      { name: 'Cut 2026', type: 'Cut', start: iso(cutStart), end: iso(add(maintStart, -1)), pct: 0.5, maxPct: 1.5 },
+      { name: 'Maintain 2026', type: 'Maintain', start: iso(maintStart), end: '', pct: null, maxPct: null } ] };
     const doses = [[2, '6mcg'], [5, '12mcg'], [7, '25mcg']].map(([w, v]) => ({ date: iso(add(maintStart, w * 7)), type: 'Dose', medication: 'T3', value: v, note: '' }));
     db.log.push(...doses, { date: iso(add(maintStart, 3 * 7 + 2)), type: 'Note', medication: '', value: 'Traveled for work', note: 'Eating out most days' });
     const doseOn = d => { let c = ''; doses.forEach(x => { if (x.date <= d) c = x.value; }); return c; };
@@ -20,7 +20,7 @@ export function createDemo() {
       const d = add(bulkStart, i), s = iso(d), inBulk = d < cutStart, inCut = !inBulk && d < maintStart, wk = Math.floor((d - cutStart) / (7 * 864e5));
       if (d > now || r() < 0.16) continue; // missed days
       const base = inBulk ? 170 * Math.pow(1.0095, (i / 7) * 7 / 30.4) : inCut ? 182 * Math.pow(1 - 0.0065, wk) : 170.4 + Math.min(wk - 12, 8) * 0.15;
-      const e = { date: s, phase: inBulk ? 'Demo Bulk' : inCut ? 'Demo Cut' : 'Demo Maintain', weight: +(base + (r() - 0.5) * 1.4).toFixed(1),
+      const e = { date: s, phase: inBulk ? 'Bulk 2026' : inCut ? 'Cut 2026' : 'Maintain 2026', weight: +(base + (r() - 0.5) * 1.4).toFixed(1),
                   wakingTemp: null, eatingTemp: null, dose: inCut || inBulk ? '' : doseOn(s), notes: '' };
       if (!inCut && !inBulk && r() < 0.8) { e.wakingTemp = +(96.35 + r() * 0.9 + (doseOn(s) ? 0.2 : 0)).toFixed(2); if (r() < 0.7) e.eatingTemp = +(e.wakingTemp + 0.6 + r() * 0.6).toFixed(2); }
       db.entries.push(e);

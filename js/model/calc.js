@@ -58,6 +58,16 @@ export function periodsFor(name, { entries, phases, targets }) {
   return out;
 }
 
+/* Standard phase name: type + start year ("Cut 2026"). A second phase of the same type and year gets " (2)", " (3)"... */
+export function phaseName(type, startISO, phases) {
+  const base = `${type} ${startISO.slice(0, 4)}`;
+  const taken = new Set(phases.map(p => p.name));
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base} (${n})`)) n++;
+  return `${base} (${n})`;
+}
+
 export const mean = (list, key) => {
   const v = list.map(e => e[key]).filter(x => x !== null && x !== undefined);
   return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null;
