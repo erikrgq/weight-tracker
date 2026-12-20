@@ -130,3 +130,11 @@ button.danger { color: var(--warn); }
 .pager button { min-width: 96px; }
 @media (max-width: 380px) { .am .now { font-size: 19px; } }
 .wkact .status { min-height: 0; margin-top: 4px; }
+
+.avgtbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.avgtbl th, .avgtbl td { padding: 8px 4px; text-align: right; border-top: 1px solid var(--line, #2c3a34); white-space: nowrap; }
+.avgtbl thead th { border-top: 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+.avgtbl tbody th { text-align: left; font-weight: 600; font-size: 13px; white-space: normal; }
+.avgtbl tbody th small { color: var(--muted); font-weight: 400; }
+.avgtbl .curv { font-weight: 700; font-size: 17px; }
+.avgtbl .arrow { font-size: 15px; }

@@ -222,22 +222,30 @@ function renderAverages() {
   const now = state.entries.filter(e => e.date >= ws && e.date <= today);
   const last = state.entries.filter(e => e.date >= lw && e.date < ws);
   const month = state.entries.filter(e => e.date >= mStart && e.date < mEnd);
-  box.append(h('h2', {}, h('span', { text: 'Averages' }), h('span', { text: `this week vs last week and ${mLabel}` })));
+  box.append(h('h2', {}, h('span', { text: 'Averages' }), h('span', { text: 'arrow = current vs that period' })));
   const metrics = [['weight', 'Weight', 'lb', 1, 0.05], ['wakingTemp', 'Waking temp', '°F', 2, 0.005], ['eatingTemp', 'After eating', '°F', 2, 0.005]];
-  const grid = h('div', { class: 'avggrid' });
+  const tbl = h('table', { class: 'avgtbl' });
+  tbl.append(h('thead', {}, h('tr', {}, h('th', { scope: 'col', text: '' }), h('th', { scope: 'col', text: 'Current' }),
+    h('th', { scope: 'col', text: 'Last week' }), h('th', { scope: 'col', text: 'Last month' }))));
+  const body = h('tbody');
   metrics.forEach(([key, label, unit, dp, eps]) => {
     const cur = mean(now, key);
-    const cmp = (name, list) => {
-      const b = mean(list, key); let arrow = '';
-      if (cur !== null && b !== null) { const d = cur - b; arrow = Math.abs(d) < eps ? '→ same' : `${d > 0 ? '↑' : '↓'} ${Math.abs(d).toFixed(dp)}`; }
-      return h('div', { class: 'cmp' }, h('div', {}, name + ' ', h('b', { text: b === null ? '—' : b.toFixed(dp) })), h('div', { class: 'arrow', text: arrow, 'aria-label': arrow ? (arrow.startsWith('↑') ? 'current average is higher' : arrow.startsWith('↓') ? 'current average is lower' : 'about the same') : null }));
+    const cell = list => {
+      const b = mean(list, key); let arrow = '', aria = null;
+      if (cur !== null && b !== null) {
+        const d = cur - b;
+        if (Math.abs(d) < eps) { arrow = '→'; aria = 'current average is about the same'; }
+        else if (d > 0) { arrow = '↑'; aria = 'current average is higher'; }
+        else { arrow = '↓'; aria = 'current average is lower'; }
+      }
+      return h('td', {}, h('span', { text: b === null ? '—' : b.toFixed(dp) }), arrow ? h('span', { class: 'arrow', text: ' ' + arrow, 'aria-label': aria }) : null);
     };
-    grid.append(h('div', { class: 'am' }, h('div', { class: 'k', text: label }),
-      h('div', { class: 'now' }, cur === null ? '—' : cur.toFixed(dp), h('small', { text: ' ' + unit })),
-      cmp('Last wk', last), cmp(mLabel, month)));
+    body.append(h('tr', {}, h('th', { scope: 'row' }, label, h('small', { text: ' ' + unit })),
+      h('td', { class: 'curv', text: cur === null ? '—' : cur.toFixed(dp) }), cell(last), cell(month)));
   });
-  box.append(grid);
-  if (!now.length) box.append(h('div', { class: 'hint', text: 'No readings yet this week. Arrows show whether this week\'s average is above or below each comparison.' }));
+  tbl.append(body);
+  box.append(tbl);
+  box.append(h('div', { class: 'hint', text: `Current = this week so far (Mon–today). Last month = ${mLabel}.` }));
 }
 function parseNum(v, lo, hi, name) {
   const t = String(v).trim();
