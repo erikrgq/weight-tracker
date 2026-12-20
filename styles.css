@@ -138,3 +138,5 @@ button.danger { color: var(--warn); }
 .avgtbl tbody th small { color: var(--muted); font-weight: 400; }
 .avgtbl .curv { font-weight: 700; font-size: 17px; }
 .avgtbl .arrow { font-size: 15px; }
+.check { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+.check input { width: 22px; height: 22px; margin: 0; }

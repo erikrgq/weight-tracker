@@ -20,9 +20,12 @@
   <!-- Lock screen -->
   <section class="card lock" id="lock">
     <p id="lockMsg">Enter your passcode to open the tracker.</p>
-    <form id="lockForm" autocomplete="off">
-      <label for="passcode">Passcode</label>
+    <form id="lockForm" autocomplete="on">
+      <div id="emailRow" class="hidden"><label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" inputmode="email"></div>
+      <label for="passcode" id="passLbl">Passcode</label>
       <input id="passcode" type="password" autocomplete="current-password" required>
+      <label class="check hidden" id="rememberRow"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
       <div class="gap"></div>
       <button class="primary" type="submit" id="unlockBtn">Open</button>
     </form>
@@ -137,6 +140,7 @@
         <div class="status" id="logStatus" role="status" aria-live="polite"></div>
       </form>
       <div class="list" id="logList"></div>
+      <div class="center"><button type="button" class="link" id="exportBtn">Export all data (CSV)</button></div>
       <div class="center"><button type="button" id="moreLog" class="hidden">Load more</button></div>
     </section>
 
