@@ -437,7 +437,7 @@ function renderLog() {
     h('div', {}, h('div', { class: 'tag', text: i.type }), h('div', { text: i.title }), i.sub ? h('div', { class: 'n', text: i.sub }) : null),
     i.del ? h('button', { type: 'button', 'aria-label': `Delete ${i.title}`, text: 'Delete', onclick: () => delLog(i) }) : h('span'))));
   const more = $('moreLog'); more.classList.toggle('hidden', items.length <= state.logShown);
-  more.textContent = `Load more (${items.length - state.logShown} left)`;
+  more.textContent = `Load more (${Math.max(0, items.length - state.logShown)} left)`;
 }
 async function delLog(i) {
   if (!confirm(`Delete "${i.title}" from ${niceDate(i.date)}?`)) return;

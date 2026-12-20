@@ -129,3 +129,4 @@ button.danger { color: var(--warn); }
 .pager span { font-size: 14px; color: var(--muted); }
 .pager button { min-width: 96px; }
 @media (max-width: 380px) { .am .now { font-size: 19px; } }
+.wkact .status { min-height: 0; margin-top: 4px; }
