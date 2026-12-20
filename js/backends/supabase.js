@@ -75,6 +75,7 @@ export function createSupabase({ url, anonKey, clientFactory }) {
           fail((await c.rpc('start_phase', { p_name: ph.name, p_type: ph.type, p_start: ph.start, p_pct: ph.pct, p_max_pct: ph.maxPct })).error);
           return { ok: true };
         }
+        case 'relabelEntries': { const r = await c.rpc('relabel_entries', { p_from: p.from || null }); fail(r.error); return { ok: true, changed: r.data }; }
         case 'saveTarget': fail((await c.from('targets').upsert({ week_start: p.target.week, target: p.target.target }, { onConflict: 'user_id,week_start' })).error); return { ok: true };
         default: throw new Error('Unknown action');
       }

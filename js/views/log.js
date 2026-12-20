@@ -25,9 +25,9 @@ function formType() {
   $('phPctRow').classList.toggle('hidden', t !== 'Phase' || pt === 'Maintain');
   $('phPctLbl').textContent = month ? 'Monthly target %' : 'Weekly target %';
   $('phMaxLbl').textContent = month ? 'Max monthly %' : 'Max weekly %';
-  $('phHelp').textContent = pt === 'Cut' ? 'Cut goal is per week, measured from the first weigh-in of each week (Monday).'
-    : pt === 'Bulk' ? 'Bulk goal is per month, measured from the first weigh-in of each month.'
-    : 'Maintain has no % goal. Set a target average per week in History.';
+  $('phHelp').textContent = pt === 'Cut' ? 'Cut goal is per week, measured from the first weigh-in of each week (Monday). Entries from the start date on are re-labelled to this phase.'
+    : pt === 'Bulk' ? 'Bulk goal is per month, measured from the first weigh-in of each month. Entries from the start date on are re-labelled to this phase.'
+    : 'Maintain has no % goal. Set a target average per week in History. Entries from the start date on are re-labelled to this phase.';
 }
 
 function items() {
@@ -63,7 +63,8 @@ async function save(ev) {
     if (!date) throw new Error('Pick a date');
     btn.disabled = true; setStatus(st, 'Saving…');
     if (t === 'Dose') {
-      const value = $('logDose').value.trim(); if (!value) throw new Error('Enter the new dose');
+      const n = parseNum($('logDose').value, 0.01, 1000, 'Dose (mcg)'); if (n === null) throw new Error('Enter the new dose in mcg');
+      const value = `${n}mcg`;
       await actions.saveLog({ date, type: 'Dose', medication: 'T3', value, note: '' });
     } else if (t === 'Note') {
       const value = $('logNote').value.trim(); if (!value) throw new Error('Write a note');

@@ -36,6 +36,16 @@ export function createDemo() {
   const dayBefore = s => { const [y, m, d] = s.split('-').map(Number); return iso(new Date(y, m - 1, d - 1)); };
   const fail = m => { throw new Error(m); };
 
+  function relabel(from) {   // each entry gets the latest-starting phase whose range contains it
+    let n = 0;
+    db.entries.forEach(e => {
+      if (from && e.date < from) return;
+      const c = db.phases.filter(p => p.start <= e.date && (!p.end || e.date <= p.end)).sort((a, b) => (a.start < b.start ? 1 : -1))[0];
+      if (c && e.phase !== c.name) { e.phase = c.name; n++; }
+    });
+    return n;
+  }
+
   const actions = {
     load: () => clone({ entries: db.entries, log: db.log.slice().sort((a, b) => (a.date < b.date ? -1 : 1)), phases: db.phases, targets: db.targets.slice().sort((a, b) => (a.week < b.week ? -1 : 1)) }),
     saveEntry({ entry: e }) {
@@ -67,8 +77,10 @@ export function createDemo() {
       const rec = { name, type: p.type, start: p.start, end: '', pct: num(p.pct), maxPct: num(p.maxPct) };
       const i = db.phases.findIndex(x => x.name === name);
       if (i >= 0) db.phases[i] = rec; else db.phases.push(rec);
+      relabel(p.start);
       return { ok: true, created: i < 0 };
     },
+    relabelEntries({ from }) { return { ok: true, changed: relabel(from || '') }; },
     saveTarget({ target: t }) {
       const v = num(t.target); if (v === null || !(v >= 50 && v <= 500)) fail('Target out of range');
       const i = db.targets.findIndex(x => x.week === t.week);
