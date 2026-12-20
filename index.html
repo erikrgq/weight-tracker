@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f3a34">
+<title>Daily Tracker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <div class="demo hidden" id="demoBanner">Demo mode: sample data, nothing is saved.</div>
+  <header>
+    <h1>Daily Tracker</h1>
+    <span class="chip hidden" id="phaseChip"></span>
+  </header>
+
+  <!-- Lock screen -->
+  <section class="card lock" id="lock">
+    <p id="lockMsg">Enter your passcode to open the tracker.</p>
+    <form id="lockForm" autocomplete="off">
+      <label for="passcode">Passcode</label>
+      <input id="passcode" type="password" autocomplete="current-password" required>
+      <div class="gap"></div>
+      <button class="primary" type="submit" id="unlockBtn">Open</button>
+    </form>
+    <div class="status" id="lockStatus" role="status" aria-live="polite"></div>
+  </section>
+
+  <div class="hidden" id="app">
+
+    <!-- TODAY -->
+    <section id="view-today" class="view">
+      <div class="card avg" id="avgCard" aria-label="Averages"></div>
+      <form class="card" id="entryForm" novalidate>
+        <div class="datebar">
+          <button type="button" id="prevDay" aria-label="Previous day">&larr;</button>
+          <div><label class="sr" for="date">Date</label><input id="date" type="date" required></div>
+          <button type="button" id="nextDay" aria-label="Next day">&rarr;</button>
+        </div>
+        <div class="editing hidden" id="editing">Editing an existing entry for this day</div>
+
+        <div class="row big">
+          <div>
+            <label for="weight">Weight <span class="unit">(lb)</span></label>
+            <input id="weight" inputmode="decimal" autocomplete="off" placeholder="—">
+          </div>
+        </div>
+        <div class="row two">
+          <div>
+            <label for="wake">Waking temp <span class="unit">(&deg;F)</span></label>
+            <input id="wake" inputmode="decimal" autocomplete="off" placeholder="—">
+          </div>
+          <div>
+            <label for="eat">After eating <span class="unit">(&deg;F)</span></label>
+            <input id="eat" inputmode="decimal" autocomplete="off" placeholder="—">
+          </div>
+        </div>
+        <div class="row">
+          <div><label for="phase">Phase</label><select id="phase"></select></div>
+        </div>
+        <div class="row">
+          <div class="dose">
+            <div><div class="lbl nomargin">T3 dose</div><strong id="doseLabel">—</strong></div>
+            <button type="button" class="link" id="doseToggle">Dose changed today</button>
+          </div>
+          <div class="hidden" id="doseNew">
+            <label for="doseInput">New T3 dose (starts on this date)</label>
+            <input id="doseInput" autocomplete="off" placeholder="e.g. 75mcg">
+          </div>
+        </div>
+        <div class="row">
+          <div><label for="notes">Notes</label><textarea id="notes" rows="2" maxlength="500"></textarea></div>
+        </div>
+        <button class="primary" type="submit" id="saveBtn">Save</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <div class="right"><button type="button" class="link danger hidden" id="deleteBtn">Delete this day's entry</button></div>
+      </form>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view hidden">
+      <div class="toolbar">
+        <div><label class="sr" for="histPhase">Phase</label><select id="histPhase"></select></div>
+        <div class="seg" role="tablist" aria-label="History view">
+          <button type="button" role="tab" id="seg-days" aria-selected="true">Days</button>
+          <button type="button" role="tab" id="seg-weeks" aria-selected="false">Weeks</button>
+        </div>
+      </div>
+      <div id="histDays">
+        <div class="list" id="dayList"></div>
+        <div class="pager" id="pagerDays"></div>
+      </div>
+      <div id="histWeeks" class="hidden">
+        <div id="weekList"></div>
+        <div class="pager" id="pagerWeeks"></div>
+      </div>
+    </section>
+
+    <!-- CHART -->
+    <section id="view-chart" class="view hidden">
+      <div class="toolbar">
+        <div><label class="sr" for="chartPhase">Phase</label><select id="chartPhase"></select></div>
+      </div>
+      <div class="chips" id="chartChips" role="group" aria-label="Series to show"></div>
+      <div class="card chartcard">
+        <svg id="chart" viewBox="0 0 640 340" role="img" aria-label="Chart"></svg>
+        <div class="readout" id="readout" aria-live="polite">Tap or hover the chart for a day's values.</div>
+      </div>
+    </section>
+
+    <!-- LOG -->
+    <section id="view-log" class="view hidden">
+      <div class="toolbar">
+        <div class="chips tight" id="logFilter" role="group" aria-label="Filter log"></div>
+        <button type="button" id="logAdd">Add</button>
+      </div>
+      <form class="card hidden" id="logForm" novalidate>
+        <div class="row">
+          <div><label for="logType">What changed?</label>
+            <select id="logType"><option value="Dose">T3 dose change</option><option value="Phase">New phase</option><option value="Note">Note</option></select></div>
+        </div>
+        <div class="row"><div><label for="logDate">Starts on</label><input id="logDate" type="date"></div></div>
+        <div class="row" data-for="Dose"><div><label for="logDose">New T3 dose</label><input id="logDose" autocomplete="off" placeholder="e.g. 75mcg"></div></div>
+        <div data-for="Phase" class="hidden">
+          <div class="row"><div><label for="phName">Phase name</label><input id="phName" autocomplete="off" placeholder="e.g. Cut Spring 2027"></div></div>
+          <div class="row two">
+            <div><label for="phType">Type</label><select id="phType"><option>Cut</option><option>Maintain</option><option>Bulk</option></select></div>
+            <div><label for="phPct">Weekly target %</label><input id="phPct" inputmode="decimal" placeholder="0.5"></div>
+          </div>
+          <div class="row"><div><label for="phMax">Max weekly %</label><input id="phMax" inputmode="decimal" placeholder="1.5"></div></div>
+        </div>
+        <div class="row" data-for="Note"><div><label for="logNote">Note</label><input id="logNote" autocomplete="off" maxlength="200"></div></div>
+        <div class="row two"><button type="button" id="logCancel">Cancel</button><button type="submit" class="primary" id="logSave">Save</button></div>
+        <div class="status" id="logStatus" role="status" aria-live="polite"></div>
+      </form>
+      <div class="list" id="logList"></div>
+      <div class="center"><button type="button" id="moreLog" class="hidden">Load more</button></div>
+    </section>
+
+    <div class="center"><button type="button" class="link" id="lockBtn">Lock</button></div>
+  </div>
+</main>
+
+<nav class="tabbar hidden" id="tabbar" aria-label="Sections">
+  <button type="button" data-view="today" aria-current="page">Today</button>
+  <button type="button" data-view="history">History</button>
+  <button type="button" data-view="chart">Chart</button>
+  <button type="button" data-view="log">Log</button>
+</nav>
+
+<script src="config.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
