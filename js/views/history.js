@@ -24,8 +24,7 @@ export function render() {
   const days = state.segment === 'days';
   $('seg-days').setAttribute('aria-selected', days); $('seg-weeks').setAttribute('aria-selected', !days);
   $('histDays').classList.toggle('hidden', !days); $('histWeeks').classList.toggle('hidden', days);
-  const shown = phaseName() || latestPhase();
-  $('seg-weeks').textContent = periodKind(phaseObj(shown)) === 'month' ? 'Months' : 'Weeks';
+  $('seg-weeks').textContent = phaseName() && periodKind(phaseObj(phaseName())) === 'month' ? 'Months' : 'Weeks';
   days ? renderDays() : renderPeriods();
 }
 function renderDays() {
@@ -45,11 +44,12 @@ function renderDays() {
 }
 function renderPeriods() {
   const box = $('weekList'); clear(box);
-  const name = phaseName() || latestPhase();
-  if (!phaseName() && name) box.append(h('div', { class: 'hint', text: `Stats are per phase, showing ${name}.` }));
-  const list = periods(name).reverse();
+  const one = phaseName();
+  /* One phase: its periods, newest first. All phases: every phase's periods, newest phase first, each card labelled with its phase. */
+  const names = one ? [one] : [...state.phases].sort((a, b) => (a.start < b.start ? 1 : -1)).map(p => p.name);
+  const list = names.flatMap(n => periods(n).reverse().map(w => ({ w, name: n })));
   const pages = Math.max(1, Math.ceil(list.length / WEEK_PAGE)); state.weekPage = Math.min(state.weekPage, pages);
   if (!list.length) box.append(h('div', { class: 'empty', text: 'Nothing here yet.' }));
-  list.slice((state.weekPage - 1) * WEEK_PAGE, state.weekPage * WEEK_PAGE).forEach(w => box.append(periodCard(w, name, actions)));
+  list.slice((state.weekPage - 1) * WEEK_PAGE, state.weekPage * WEEK_PAGE).forEach(({ w, name }) => box.append(periodCard(w, name, actions, !one)));
   pager($('pagerWeeks'), state.weekPage, pages, p => { state.weekPage = p; renderPeriods(); window.scrollTo(0, 0); });
 }

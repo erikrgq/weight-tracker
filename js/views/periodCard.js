@@ -8,10 +8,11 @@ function stat(k, v, sub, cls) {
   return h('div', { class: 'stat' }, h('div', { class: 'k', text: k }),
            h('div', { class: 'v' + (cls ? ' ' + cls : '') }, v, sub ? h('small', { text: ' ' + sub }) : null));
 }
-export function periodCard(w, phaseName, actions) {
+export function periodCard(w, phaseName, actions, showPhase = false) {
   const ph = phaseObj(phaseName), pct = isPctPhase(ph), month = w.kind === 'month', unit = month ? 'month' : 'week';
   const card = h('div', { class: 'card wk' });
-  card.append(h('h3', {}, h('span', { text: month ? monthLabel(w.from) : `Week of ${shortDate(w.from)}` }),
+  const when = month ? monthLabel(w.from) : `Week of ${shortDate(w.from)}`;
+  card.append(h('h3', {}, h('span', { text: showPhase ? `${phaseName} · ${when}` : when }),
                           h('span', { text: `${w.count} weigh-in${w.count === 1 ? '' : 's'}` })));
   if (w.avg === null) card.append(h('div', { class: 'hint', text: `No weights logged this ${unit} yet.` }));
   else {
